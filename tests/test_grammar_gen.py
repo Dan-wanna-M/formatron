@@ -209,6 +209,38 @@ def test_json_schema_array_min_max_items_constraints(snapshot):
     result = JsonExtractor("start", None, schema, lambda x: x).kbnf_definition
     snapshot.assert_match(result)
 
+def test_json_schema_array_fixed_size_constraints(snapshot):
+    """Test arrays where minItems == maxItems (fixed size arrays)"""
+    schema = {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://example.com/fixed-size-array-schema.json",
+        "type": "object",
+        "properties": {
+            "exactly_two_items": {
+                "type": "array",
+                "items": {"type": "string"},
+                "minItems": 2,
+                "maxItems": 2
+            },
+            "exactly_one_item": {
+                "type": "array",
+                "items": {"type": "number"},
+                "minItems": 1,
+                "maxItems": 1
+            },
+            "empty_array_only": {
+                "type": "array",
+                "items": {"type": "boolean"},
+                "minItems": 0,
+                "maxItems": 0
+            },
+        },
+        "required": ["exactly_two_items", "exactly_one_item", "empty_array_only"]
+    }
+    schema = json_schema.create_schema(schema)
+    result = JsonExtractor("start", None, schema, lambda x: x).kbnf_definition
+    snapshot.assert_match(result)
+
 def test_json_schema_array_prefix_items(snapshot):
     schema = {
         "$schema": "https://json-schema.org/draft/2020-12/schema",

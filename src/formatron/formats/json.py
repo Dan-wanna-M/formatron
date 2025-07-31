@@ -239,9 +239,12 @@ def _register_all_predefined_types():
                     ebnf_rules.append(f"{nonterminal}_min ::= {prefix_items_part};")
                 # sanity check: if prefix_items_part and min_items_part are both empty, we will in ONLY_MAX_ITEMS branch above
                 common = max(min_items, prefix_items_num)
-                for i in range(1, max_items + 1 - common):
-                    items = ' comma '.join([new_nonterminal] * i)
-                    ebnf_rules.append(f"{nonterminal} ::= array_begin {nonterminal}_min comma {items} array_end;")  
+                if min_items == max_items:
+                    ebnf_rules.append(f"{nonterminal} ::= array_begin {nonterminal}_min array_end;")
+                else:
+                    for i in range(1, max_items + 1 - common):
+                        items = ' comma '.join([new_nonterminal] * i)
+                        ebnf_rules.append(f"{nonterminal} ::= array_begin {nonterminal}_min comma {items} array_end;")  
             # Handle the item type
             args = typing.get_args(current.type)
             if args:
