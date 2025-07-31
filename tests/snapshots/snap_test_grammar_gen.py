@@ -120,6 +120,45 @@ start_name_1 ::= number;
 start_name_0 ::= string;
 '''
 
+snapshots['test_json_schema_array_fixed_size_constraints 1'] = '''integer ::= #"[ \t
+]*-?(0|[1-9][0-9]*)";
+number ::= #"[ \t
+]*-?(0|[1-9][0-9]*)(\\\\.[0-9]+)?([eE][+-]?[0-9]+)?";
+string ::= #'[ \t
+]*"([^\\\\\\\\"\\u0000-\\u001f]|\\\\\\\\["\\\\\\\\bfnrt]|\\\\\\\\u[0-9A-Fa-f]{4})*"\';
+boolean ::= #"[ \t
+]*(true|false)";
+null ::= #"[ \t
+]*null";
+array ::= array_begin (json_value (comma json_value)*)? array_end;
+object ::= object_begin (string colon json_value (comma string colon json_value)*)? object_end;
+json_value ::= number|string|boolean|null|array|object;
+comma ::= #"[ \t
+]*,";
+colon ::= #"[ \t
+]*:";
+object_begin ::= #"[ \t
+]*\\\\{";
+object_end ::= #"[ \t
+]*\\\\}";
+array_begin ::= #"[ \t
+]*\\\\[";
+array_end ::= #"[ \t
+]*\\\\]";
+start ::= object_begin #'[ \t
+]*"exactly_two_items"\' colon start_exactly_two_items comma #\'[ \t
+]*"exactly_one_item"\' colon start_exactly_one_item comma #\'[ \t
+]*"empty_array_only"\' colon start_empty_array_only object_end;
+start_empty_array_only ::= array_begin  array_end;
+start_empty_array_only_item ::= json_value;
+start_exactly_one_item_min ::= start_exactly_one_item_item;
+start_exactly_one_item ::= array_begin start_exactly_one_item_min array_end;
+start_exactly_one_item_item ::= json_value;
+start_exactly_two_items_min ::= start_exactly_two_items_item comma start_exactly_two_items_item;
+start_exactly_two_items ::= array_begin start_exactly_two_items_min array_end;
+start_exactly_two_items_item ::= json_value;
+'''
+
 snapshots['test_json_schema_array_min_max_items_constraints 1'] = '''integer ::= #"[ \t
 ]*-?(0|[1-9][0-9]*)";
 number ::= #"[ \t
