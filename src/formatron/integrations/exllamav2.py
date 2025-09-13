@@ -150,3 +150,40 @@ class FormatterFilter(ExLlamaV2Filter):
         Get the captures of the formatter.
         """
         return self._formatter.captures
+
+
+def create_formatter_filters(formatter_builders: typing.Union[FormatterBuilder, list[FormatterBuilder]],
+                             model: ExLlamaV2,
+                             tokenizer: ExLlamaV2Tokenizer,
+                             num_filters: typing.Optional[int] = None,
+                             engine_config: EngineGenerationConfig = None,
+                             vocab_processors: typing.Optional[list[typing.Callable]] = None) -> list[list[FormatterFilter]]:
+    """
+    Create multiple formatter filters with shared vocabulary.
+    """
+    # Normalize input to list of builders
+    if isinstance(formatter_builders, list):
+        builders = formatter_builders
+        if num_filters is not None and len(builders) != num_filters:
+            raise ValueError(f"num_filters ({num_filters}) doesn't match formatter_builders length ({len(builders)})")
+    else:
+        if num_filters is None or num_filters <= 0:
+            raise ValueError("num_filters must be positive when using single formatter_builder")
+        builders = [formatter_builders] * num_filters
+
+    vocab = create_engine_vocabulary(tokenizer, vocab_processors)
+    decode_fn = lambda tokens: tokenizer.decode(torch.tensor(tokens))
+
+    # For single builder case, build formatter once
+    if not isinstance(formatter_builders, list):
+        formatter = formatter_builders.build(vocab, decode_fn)
+        return [[FormatterFilter(model, tokenizer, copy.deepcopy(formatter), engine_config)]
+                for _ in range(num_filters)]
+
+    # For multiple builders, build each one
+    filters = []
+    for builder in builders:
+        formatter = builder.build(vocab, decode_fn)
+        filters.append([FormatterFilter(model, tokenizer, formatter, engine_config)])
+
+    return filters
